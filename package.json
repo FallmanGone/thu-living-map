@@ -1,0 +1,26 @@
+{
+  "name": "thu-living-map",
+  "version": "0.14.0",
+  "private": true,
+  "type": "module",
+  "author": "Theodore Gong",
+  "repository": "https://github.com/FallmanGone/thu-living-map",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/preview.mjs",
+    "dev": "npm run build && npm start",
+    "offline": "node tools/standalone.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "dependencies": {
+    "three": "0.179.1",
+    "meshoptimizer": "1.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.9"
+  }
+}

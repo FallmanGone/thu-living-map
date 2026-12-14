@@ -1,0 +1,106 @@
+/* The map tools stay on the map. All clock overlays use live, selectable light
+   or dark ink and let the underlying scene fill the screen. */
+/* The main action: a light button on its own in the top-right corner. */
+#getPaper{top:calc(var(--pad) + 2px + env(safe-area-inset-top));height:46px;padding:0 18px 0 15px;gap:8px;border-radius:23px;background:#f5f0e3;color:#15201c;font-weight:620;font-size:14.5px;letter-spacing:.02em;box-shadow:0 6px 22px #0a0b1133,0 1px 3px #0003}
+#getPaper:hover{background:#fffaf0}
+#getPaper:active{background:#e8e1d0}
+#getPaper.reframe{background:#d9f3df}
+#atlas.wallOn #hud,#atlas.wallOn #labels,#atlas.wallOn #fps,#atlas.wallOn #show{visibility:hidden;opacity:0}
+#atlas.wallOn #map{pointer-events:none;cursor:default}
+#paper{position:fixed;inset:0;pointer-events:none;z-index:6}
+#paper .cut0{font-family:-apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI Light","Helvetica Neue",Arial,sans-serif;font-weight:280;letter-spacing:-.055em}
+#paper .cut1{font-family:"Iowan Old Style",Baskerville,"Times New Roman",serif;font-weight:400;letter-spacing:-.044em}
+#paper .cut2{font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;font-weight:650;letter-spacing:-.066em}
+#wallClock{position:absolute;display:flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums;text-align:center;text-shadow:0 .02em .22em #17232945,0 2px 9px #11222930;isolation:isolate}
+#wallClock:before{content:'';position:absolute;z-index:-1;inset:-40% -54%;background:radial-gradient(ellipse closest-side,#11212847,transparent);opacity:.78}
+#wallClock.deep{text-shadow:0 2px 20px #fff8}
+#wallClock.deep:before{background:radial-gradient(ellipse closest-side,#fff6dd6b,transparent)}
+#wallHour{display:flex;align-items:baseline;padding-right:.048em;line-height:1.05}
+#wallHour small{font:550 .17em/1 system-ui;letter-spacing:.03em;align-self:flex-end;margin:0 0 .97em .39em}
+#wallDate,#wallBJ{font:500 max(12px,.155em)/1.34 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.04em;text-shadow:0 1px 6px #162226aa,0 1px 20px #1225247a}
+#wallDate{font-size:max(13px,.177em);letter-spacing:.055em}
+#wallClock.deep #wallDate,#wallClock.deep #wallBJ{text-shadow:0 1px 7px #fff9}
+#wallBJ{font-size:max(11px,.132em);margin-top:.26em;letter-spacing:.055em}
+#paper.tuning #wallClock{cursor:grab;pointer-events:auto;touch-action:none}
+#paper.tuning #wallClock:active{cursor:grabbing}
+#paper.tuning #wallClock:after{content:"";position:absolute;inset:-.1em -.19em;border:1.4px dashed #fffa;border-radius:.19em;opacity:0;transition:opacity .23s}
+#paper.tuning #wallClock:hover:after{opacity:1}
+#wallTool{position:absolute;right:max(26px,3.5vw);bottom:max(48px,8vh);width:36px;height:36px;opacity:.32;color:white;background:#f7f8ee30;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border:1px solid #fffb;border-radius:50%;box-shadow:0 1px 7px #23303a36;pointer-events:auto;transition:opacity .3s,transform .3s}
+@keyframes discoverTool{0%,70%{opacity:1;background:#28514eab}100%{opacity:.42;background:#28514e57}}
+#paper #wallTool:not(:hover):not(:focus-visible){animation:discoverTool 5s ease-out;opacity:.42;background:#28514e57}
+#paper #wallTool:hover,#paper #wallTool:focus-visible,.plash-is-browsing-mode #paper #wallTool{opacity:1;background:#28514eab}
+#wallTool svg{filter:drop-shadow(0 1px 2px #27323388)}
+#wallTool:hover,#wallTool:focus-visible,.plash-is-browsing-mode #wallTool{opacity:1;transform:scale(1.1)}
+/* Same dark glass, segments, switches and type as the map's own panels. */
+#wallEditor{--forest:#9fd4bd;--fine:#c3c6c8;--line:#ffffff1f;pointer-events:auto;touch-action:pan-y;position:absolute;width:342px;right:max(25px,3.8vw);top:50%;transform:translateY(-50%);max-height:calc(100% - 52px);padding:17px 18px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;color:var(--ink);color-scheme:dark;font:500 14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:rgba(13,15,18,.78);border-radius:var(--radius);border:1px solid #ffffff20;box-shadow:0 6px 24px #0a0b1124,0 2px 4px #0002;backdrop-filter:blur(22px) saturate(.85);-webkit-backdrop-filter:blur(22px) saturate(.85)}
+#wallEditor button{color:inherit;letter-spacing:normal;min-width:0;font-family:inherit}
+#wallEditor button:hover{background-color:#ffffff20}
+#wallEditor button:focus-visible{outline:2px solid #5e9d88}
+.paperTop,.paperRow,.paperHint,.paperTones,.paperSize,.pBottom{display:flex;align-items:center;justify-content:space-between}
+.paperTop{margin-bottom:15px}
+.paperTop h2{margin:0}
+#wallEditor #wallEnd{display:none}
+#wallEditor #wallPeek{margin-left:auto;margin-right:7px;width:29px;height:29px;border-radius:50%;color:var(--quiet)}
+#paper.dragClock #wallEditor{opacity:.14;pointer-events:none}
+@media(min-width:601px){#paper.dockLeft #wallEditor{left:max(16px,3.8vw);right:auto}}
+#wallEditor #wallClose{background:#ffffff13;color:var(--quiet);width:29px;height:29px;border-radius:50%}
+.paperChoice,.paperFaces{display:flex;gap:3px}
+.paperChoice{padding:3px;background:#ffffff10;border-radius:11px}
+#wallEditor .paperChoice button{font-weight:500;line-height:1.15;flex:1;padding:6px 4px;border-radius:9px;min-height:30px;font-size:13px;color:var(--ink)}
+#wallEditor .paperChoice button[aria-pressed=true]{background:#fffefa;color:#14181b;box-shadow:0 1px 4px #28413923;font-weight:600}
+.paperBlock{padding:13px 0;margin:0;border-bottom:1px solid var(--line)}
+.paperRow{min-height:34px;gap:5px}
+.paperRow .paperChoice{width:65%}
+.paperRow .paperChoice button{min-height:23px;padding:4px;font-size:12px}
+label.paperRow{cursor:pointer}
+.paperFaces{gap:9px;padding:9px 0 11px}
+#wallEditor .paperFaces button{height:49px;flex:1;background:#ffffff0f;font-size:25px;border-radius:12px;border:1.5px solid transparent}
+#wallEditor .paperFaces button[aria-pressed=true]{background:#ffffff1f;border-color:#fffefa}
+.paperTones{gap:4px;margin:2px 1px}
+.paperTones button{width:32px;height:32px;border:1.5px solid transparent;border-radius:100%}
+.paperTones i{background:var(--tone);display:block;width:24px;height:24px;box-shadow:inset 0 0 0 1px #ffffff40,0 1px 3px #0005;border-radius:50%}
+#wallEditor .paperTones button[aria-pressed=true]{border-color:#fffefa}
+.paperSize{gap:11px;font:600 11px/1 system-ui;margin:8px 0;color:var(--quiet)}
+.paperSize span:last-child{font-size:18px}
+#wallEditor #clockSize{appearance:auto;-webkit-appearance:auto;accent-color:#5b9f83;flex:1;margin:0;min-width:0;height:24px;border:0;cursor:pointer;touch-action:none}
+.paperSwitch{appearance:none;-webkit-appearance:none;position:relative;cursor:pointer;background:#ffffff38;width:35px;height:21px;border-radius:22px;transition:background .16s;margin:0}
+.paperSwitch:checked{background:#5b9f83}
+.paperSwitch:before{content:'';position:absolute;border-radius:100%;top:3px;left:3px;background:#fff;width:15px;height:15px;box-shadow:0 1px 3px #173a3544;transition:transform .18s}
+.paperSwitch:checked:before{transform:translateX(14px)}
+.paperHint,.pBottom{font-size:12px;color:var(--fine);padding-top:6px;gap:8px}
+#wallEditor .paperHint button,.pBottom button{font-weight:600;color:#e6e8e9;padding:3px 6px;border-radius:7px}
+.paperFine{font-size:12px;line-height:1.5;color:var(--fine);margin:8px 1px 0;text-align:left}
+#wallEditor a{color:#edf3fc;text-decoration:underline;text-underline-offset:.15em}
+.paperPlatform{position:relative;margin-top:13px}
+.paperPlatform select{height:36px;width:100%;cursor:pointer;appearance:none;-webkit-appearance:none;background:#ffffff10;border:1px solid #ffffff26;border-radius:10px;padding:0 29px 0 11px;font:500 13px system-ui;color:var(--ink);text-overflow:ellipsis}
+.paperPlatform svg{color:var(--quiet)}
+.paperPlatform svg{position:absolute;right:12px;top:11px;pointer-events:none}
+#wallEditor #wallSave{width:100%;height:45px;margin-top:11px;border-radius:12px;color:#15201c;background:#f5f0e3;font-size:15px;font-weight:620}
+#wallEditor #wallSave:hover{background:#fffaf0}
+#wallEditor #wallSave:disabled{opacity:.6}
+#wallEditor #recompose{background:#ffffff14;width:100%;height:35px;margin-top:10px}
+#wallEditor.packing{pointer-events:none}
+#paperNote{line-height:1.55}
+#wallEditor .pBottom{padding-top:12px}
+.stillText p{margin:.5em 0}
+@media(max-height:790px){
+ #wallEditor{padding:15px 17px;max-height:calc(100% - 26px)}
+ .paperTop{margin-bottom:10px}.paperBlock{padding:8px 0}.paperSize{margin:3px 0}
+ .paperFaces{padding:7px 0}.paperRow{min-height:30px}
+}
+@media(max-width:800px){
+ #wallEditor{right:12px}
+}
+@media(max-width:600px){
+ #wallEditor{left:50%;right:auto;top:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(365px,calc(100% - 22px));max-height:55%;padding:16px}
+ #wallEditor .paperTop{margin-bottom:8px}
+ #wallEditor #wallEnd{display:inline-flex;color:var(--forest);margin:0 0 0 auto;font-size:12px;font-weight:650}
+ #wallEditor #wallPeek{margin-left:7px}
+ #wallTool{bottom:38px}
+ #paper .paperActions{margin-top:9px}
+ #wallEditor #wallSave{margin-top:5px}
+ #paperNote{margin-top:5px}
+ #wallClock{max-width:94vw}
+ #wallEditor .paperFine{font-size:11.5px}
+}
+@media(max-width:600px){#getPaper{width:48px;height:48px;padding:0;top:calc(var(--pad) + 1px + env(safe-area-inset-top))}#getPaper span{display:none}}

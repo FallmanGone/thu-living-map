@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#121519"><meta name="description" content="清华园的实时立体校园地图。沿清华路，穿过银杏与荷塘，在四季的光线里重访校园。">
+<title>THU Live Map · 清华园</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='15'%20fill='%23244942'/%3E%3Cpath%20d='M12%2049V30H19V20H45V30H52V49H43V38Q32%2024%2021%2038V49Z'%20fill='%23F3E7C6'/%3E%3C/svg%3E">
+<!--native-->
+<style>body{margin:0;background:#121519}#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#121519;color:#f4f5f6;z-index:30;font:14px/1.9 system-ui}#load h1{font:40px/1.4 STSong,SimSun,serif;letter-spacing:.2em}#load span{height:2px;background:#ffffff24;margin:1em auto;width:168px}#load i{display:block;width:4%;height:100%;background:#f2f3f2;transition:width .35s}</style>
+</head><body>
+<div id="load"><h1>清华园</h1><span><i></i></span><div id="status" aria-live="polite">正在绘制校园　0%</div><noscript>请在浏览器中允许 JavaScript。<br>Please enable JavaScript to use this map.</noscript></div>
+<script>
+(()=>{
+ const root=document.documentElement, choice=root.dataset.wallLang||new URLSearchParams(location.search).get('lang')
+ let stored
+ try{stored=localStorage.getItem('qinghua.language.1')}catch{}
+ const local=window.__LAUNCH__||location.protocol==='file:'&&root.dataset.site!=='public'
+ const preferred=[choice,stored].find(x=>x==='en'||x==='zh')
+ if(preferred?preferred==='en':!local&&!/^zh(?:-|$)/i.test(navigator.language||'')){
+   root.lang='en'
+   document.title='THU Live Map · Tsinghua'
+   document.querySelector('#load h1').textContent='Tsinghua'
+   document.querySelector('#status').textContent='Drawing the campus　0%'
+ }
+})()
+</script>
+<main id="atlas">
+ <canvas id="map" tabindex="0" aria-label="清华大学立体校园地图。拖动平移，滚轮缩放，方向键或 Q 和 E 转向。"></canvas>
+
+ <div id="labels"></div>
+ <section id="hud" aria-label="地图工具">
+  <div id="guide" class="floating">
+   <button id="guideToggle" class="glass" aria-expanded="true" aria-controls="guideKeys" title="键位说明"><span data-icon="keys"></span><span class="mouseOnly">键位</span><span class="touchOnly">手势</span><span class="fold" data-icon="up"></span></button>
+   <div id="guideKeys" class="glass">
+    <span class="mouseOnly"><b>拖动</b><i>/</i><kbd>WASD</kbd><em>平移</em></span>
+    <span class="mouseOnly"><b>滚轮</b><i>/</i><kbd>+</kbd><kbd>−</kbd><em>缩放</em></span>
+    <span class="mouseOnly"><kbd>Q</kbd><kbd>E</kbd><i>/</i><kbd>←</kbd><kbd>→</kbd><em>旋转</em></span>
+    <span class="mouseOnly"><kbd>N</kbd><em>回正</em></span>
+    <span class="mouseOnly"><b>点击建筑</b><em>介绍</em></span>
+    <span class="mouseOnly"><kbd>0</kbd><em>远景</em></span>
+    <span class="mouseOnly"><kbd>L</kbd><em>标注</em></span>
+    <span class="mouseOnly"><kbd>H</kbd><em>隐藏界面</em></span>
+    <span class="mouseOnly"><kbd>F</kbd><em>全屏</em></span>
+    <span class="mouseOnly"><kbd>P</kbd><em>存图</em></span>
+    <span class="touchOnly"><b>单指拖动</b><em>平移</em></span>
+    <span class="touchOnly"><b>双指捏合</b><em>缩放</em></span>
+    <span class="touchOnly"><b>双击</b><em>放大</em></span>
+    <span class="touchOnly"><b>底部按钮</b><em>旋转</em></span>
+    <span class="touchOnly"><b>点建筑</b><em>介绍</em></span>
+   </div>
+  </div>
+  <div class="floating left sheet glass" id="weather" role="dialog" aria-label="时间与天气" hidden>
+   <div class="sheetHead"><h2>时间与天气</h2><button class="dismiss" data-icon="close" aria-label="收起"></button></div>
+   <div class="row"><span id="calendarText"></span><button id="now"><i></i>回到实时</button></div>
+   <div id="hourLine"><span id="hourIcon"></span><input type="time" id="time" aria-label="北京时间" step="60"><small>北京时间</small><button type="button" id="play" data-icon="play" aria-label="一分钟过一天" title="一分钟过一天" aria-pressed="false">快进</button></div>
+   <input type="range" id="timeRange" min="0" max="1439" step="1" aria-label="一天中的时刻">
+   <div id="times" class="segment"></div>
+   <div id="scenes"></div>
+   <div class="row subsection"><h3>季节</h3><input id="date" aria-label="预览日期" type="date"></div>
+   <div id="seasons" class="segment"></div>
+   <h3 class="subsection">天气</h3>
+   <div id="conditions"></div>
+   <div id="observation" class="fine"></div>
+   <div class="weatherCredits fine" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
+  </div>
+  <div id="heading" class="floating glass">
+   <button id="turnL" title="向左转 45°  (Q)" aria-label="向左转"><span data-icon="rotl"></span><kbd>Q</kbd></button>
+   <button id="north" aria-label="恢复初始方向" title="初始方向  (N)"><span id="needle"><b>N</b><svg width="25" height="32" viewBox="0 0 25 32"><path d="M12.5 1L20 19L12.5 15L5 19Z" fill="#ee9466"/><path d="M12.5 31L5 19L12.5 15L20 19Z" fill="#e2e6ea"/></svg></span></button>
+   <button id="turnR" title="向右转 45°  (E)" aria-label="向右转"><kbd>E</kbd><span data-icon="rotr"></span></button>
+  </div>
+  <div id="controls" class="floating right">
+   <div class="stack glass"><button id="in" data-icon="plus" title="放大  (+)" aria-label="放大"></button><button id="out" data-icon="minus" title="缩小  (−)" aria-label="缩小"></button><button id="fit" data-icon="fit" title="片区远景  (0)" aria-label="片区远景"></button></div>
+   <div class="stack glass"><button id="labelBtn" data-icon="label" title="地图标注  (L)" aria-label="地图标注" aria-pressed="false"></button><button id="full" data-icon="expand" title="全屏  (F)" aria-label="全屏"></button><button id="plain" data-icon="eye" title="沉浸模式  (H)" aria-label="沉浸模式"></button><button id="options" data-icon="settings" title="显示与显卡设置" aria-label="设置" aria-expanded="false"></button></div>
+  </div>
+  <div class="floating right sheet glass" id="settings" role="dialog" aria-label="显示与性能" hidden>
+   <div class="sheetHead"><h2>地图设置</h2><button class="dismiss" data-icon="close" aria-label="收起"></button></div>
+   <div class="row languageRow"><h3>语言</h3><div class="segment" id="languages" role="group" aria-label="Language / 语言"><button data-language="zh" lang="zh-Hans">中文</button><button data-language="en" lang="en">English</button></div></div>
+   <div class="row languageRow"><h3>滚动输入</h3><div class="segment" id="scrollInput" role="group" aria-label="滚动输入"><button data-input="auto">自动</button><button data-input="mouse" title="滚轮缩放">鼠标</button><button data-input="trackpad" title="双指滑动平移，捏合缩放">触控板</button></div></div>
+   <div class="toggleRow"><label for="labelToggle">地图标注</label><input type="checkbox" id="labelToggle" class="toggle"></div>
+   <div class="toggleRow"><label for="savePower">静置省电</label><input type="checkbox" id="savePower" class="toggle" checked></div>
+   <div class="toggleRow"><label for="driftToggle">待机时缓慢漂移</label><input type="checkbox" id="driftToggle" class="toggle"></div>
+   <div class="toggleRow"><label for="ambient">环境声</label><input type="checkbox" id="ambient" autocomplete="off" class="toggle"></div>
+   <div class="toggleRow"><label for="fpsToggle">帧率与设备</label><input type="checkbox" id="fpsToggle" class="toggle"></div>
+   <div class="row subsection"><h3>画质</h3></div>
+   <div class="segment" id="quality"><button data-q="auto">自动</button><button data-q="ultra">高</button><button data-q="eco">省电</button></div>
+   <p id="gpuName"></p>
+   <div class="row subsection" id="gpuHeader"><h3>渲染显卡</h3><span id="modeBadge"></span></div>
+   <div class="segment" id="gpus"><button data-g="auto">自动</button><button data-g="discrete">高性能独显</button><button data-g="integrated">节能核显</button></div>
+   <p class="fine" id="gpuNote"></p>
+   <div class="settingBtns"><button id="wallLink" data-icon="copy">复制壁纸链接</button><button id="help" data-icon="info">关于与来源</button></div>
+  </div>
+  <div id="browse" class="floating left glass">
+   <button id="locations" title="地点一览" aria-haspopup="dialog" aria-expanded="false"><span id="mark"></span><strong>清华园</strong><span id="currentStop"></span><span class="down" data-icon="up"></span></button>
+   <div class="sep"></div><button id="clock" aria-haspopup="dialog" aria-expanded="false" title="时间、天气与四季"><span id="clockIcon"></span><span id="clockFace"><b></b><small></small></span><span class="down" data-icon="up"></span></button>
+  </div>
+  <div id="places" class="floating sheet glass left" role="dialog" aria-label="地点一览" hidden>
+    <div class="sheetHead"><h2>漫游清华园</h2><button class="dismiss" data-icon="close" aria-label="收起"></button></div>
+    <section id="bookmarks"></section>
+    <button id="saveView" data-icon="pin">收藏当前视角</button><div id="saved"></div>
+  </div>
+  <aside class="floating glass left" id="story" aria-live="polite" hidden><button class="dismiss" data-icon="close" aria-label="关闭地点介绍"></button><small id="storyType"></small><h2></h2><p></p><div></div></aside>
+  <div id="credits"><button id="language" title="Language / 语言" aria-label="Language / 语言">EN</button><span id="version"></span><button id="creditBtn"><span>© OpenStreetMap contributors</span><span>Canopy height: Meta &amp; WRI (CC BY 4.0)</span></button><div id="scale"><span></span><i></i></div></div>
+ </section>
+ <button id="show" data-icon="eye" aria-label="退出沉浸模式" title="显示工具  (H)" hidden></button>
+ <div id="notice" role="status" hidden></div>
+ <output id="fps" hidden></output>
+</main>
+<dialog id="info" class="sheet glass">
+ <div class="sheetHead"><h2>THU Live Map</h2><button class="dismiss" data-icon="close" aria-label="关闭说明"></button></div>
+ <div id="byline"><a href="https://theogong.com/" target="_blank" rel="noopener noreferrer">by Theodore Gong</a><span>·</span><a href="https://github.com/FallmanGone/thu-living-map" target="_blank" rel="noopener noreferrer">开源代码 ↗</a></div>
+ <p id="unofficial">非官方作品，与清华大学无隶属关系。</p>
+ <p>这是一张建筑插画地图。建筑按照片、校史与建筑群特征概括。部分屋面、层数、树种和街景为推断，底图名称也可能沿用旧称。</p>
+ <p class="fine"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Canopy height: Meta &amp; WRI (CC BY 4.0)</a><br>轮廓已投影并简化，树冠采样经筛选与分组。<br><span id="localCredit">天气来自 <a href="https://www.nmc.cn/publish/forecast/ABJ/haidian.html" target="_blank" rel="noopener">中央气象台海淀站</a>、北京空气质量指数和 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 校园附近网格。</span><span id="onlineCredit" hidden>天气与空气质量数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span><br>引擎使用 <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a>。</p>
+</dialog>
+<!--bundle-->
+</body></html>

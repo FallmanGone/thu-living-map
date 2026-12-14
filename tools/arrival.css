@@ -1,0 +1,43 @@
+html[data-site] #load{display:flex;flex-direction:column;justify-content:end;align-items:flex-start;text-align:left;padding:0 7vw 10vh;isolation:isolate;background:#557766 url(cover.jpg) 50% 46%/cover no-repeat;overflow:hidden;color:#fffefa}
+#load:before{content:"";position:absolute;inset:0;background:linear-gradient(18deg,#112721cb,transparent 54%);z-index:-1}
+html[data-site] #load h1{margin:0;text-indent:0;letter-spacing:.18em;font:500 clamp(42px,5vw,86px)/1.25 STSong,"Songti SC",SimSun,serif;text-shadow:0 3px 23px #29392766}
+html[data-site][lang=en] #load h1{letter-spacing:-.035em;font-family:Georgia,serif}
+#load h1:after{content:'TSINGHUA   /   BEIJING';display:block;font:500 11px/1.4 system-ui;letter-spacing:.32em;margin:14px 0 0 2px}
+html[lang=en] #load h1:after{content:'BEIJING   /   40°00′ N   116°19′ E';letter-spacing:.2em}
+html[data-site] #load span{margin:clamp(32px,6vh,86px) 0 12px;width:min(308px,73vw);background:#fff5}
+#load #status{font-size:13px;letter-spacing:.04em;font-family:system-ui;text-shadow:0 1px 7px #2c372dcc}
+html[data-site] #load i{background:#f7fff2;border-radius:4px}
+html[data-site] #load.hide{transition:opacity .56s,visibility 0s .6s}
+
+html[data-postcard],html[data-postcard] body {background:#f7f5ed;color:#19392f}
+html[data-postcard] #load,html[data-postcard] #atlas,#welcome[hidden]{display:none}
+#welcome{display:grid;min-height:100vh;min-height:100svh;grid-template-rows:minmax(276px,1.18fr) minmax(min-content,1fr);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+#welcome button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+#welcome button:focus-visible,#welcome a:focus-visible{outline:3px solid #b87931;outline-offset:3px}
+#welcome .picture{position:relative;isolation:isolate;background:#354a33 url(cover.jpg) 51% 49% / cover;color:#fffef5}
+#welcome .picture:before{content:"";position:absolute;inset:0;background:linear-gradient(13deg,#071c1eef,#122b221a 45%,transparent 68%);z-index:-1}
+#doorLang{position:absolute;top:calc(18px + env(safe-area-inset-top));right:calc(20px + env(safe-area-inset-right));background:#11271fb5;color:#fffef1;border-radius:24px;padding:8px 14px;font:550 13px/1.6 system-ui!important;box-shadow:inset 0 0 0 1px #fff5}
+#welcome .imprint{position:absolute;bottom:8%;left:8%}
+#welcome h1{font:500 clamp(42px,12vw,76px)/1.15 "Songti SC",STSong,SimSun,Georgia,serif;letter-spacing:.16em;margin:0 0 9px}
+html[lang=en] #welcome h1{letter-spacing:-.04em;font-family:Georgia,serif}
+#welcome small{display:block;font:540 10px/1.55 system-ui;letter-spacing:.23em}
+#welcome .invitation{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(24px,5vh,66px) 7% calc(14px + env(safe-area-inset-bottom))}
+#welcome .letter{width:min(100%,385px);margin:auto}
+#doorLine{font-size:clamp(16px,4.25vw,20px);font-weight:560;line-height:1.55;text-wrap:balance;margin:0 auto}
+#doorHelp{color:#596c63;margin:8px 0 clamp(19px,3.3vh,32px);text-wrap:balance;font-size:14px}
+#copyMap{display:flex;align-items:center;gap:10px;justify-content:center;width:100%;min-height:51px;border-radius:14px;background:#244e42;color:#fffef6;box-shadow:0 4px 9px #17342c12}
+#copyMap:active{background:#153e33}
+#copyMap b{font-weight:550;letter-spacing:.05em}
+#doorURL{width:100%;font-size:16px;background:#fff9;border:1px solid #a7b5ac;border-radius:8px;padding:8px;box-sizing:border-box;margin-top:9px}
+#doorTry{color:#536960;background:none;padding:15px 24px;font-size:13px!important}
+#doorTry:after{content:" ↗";margin-left:3px}
+#welcome footer{color:#556961;font-size:11px;line-height:1.65;margin-top:clamp(17px,3vh,50px)}
+#welcome footer a{color:inherit;text-decoration:none}
+#welcome footer a:hover{text-decoration:underline}
+#welcome .sources{font-size:9px;line-height:1.6;margin-top:11px;color:#64716a}
+#welcome .sources a{display:inline-block}
+@media(min-aspect-ratio: 6/5) and (min-width:650px){
+ #welcome{grid-template-columns:54% 1fr;grid-template-rows:1fr}
+ #welcome h1{font-size:clamp(40px,6vw,88px)}
+ #welcome .invitation{padding:6vh 9% max(14px,4vh)}
+}
